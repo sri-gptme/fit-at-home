@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My 5-day workout</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#12343b;--soft:#55747a;--hot:#d93d33;--sun:#ffc83d;--far:#8fb0b5;--arrow:#1668d6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e2227;--card:#17333a;--ink:#e8f4f2;--soft:#a3c0c4;--hot:#ff8077;--far:#557b83;--arrow:#7ab8ff}}
+body{margin:0 auto;max-width:720px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,sans-serif}
+h1,h2,h3{font-family:"Baloo 2",sans-serif;line-height:1.2;margin:16px 0 8px}
+button{font:600 15px Figtree,sans-serif;padding:10px 14px;border:2px solid var(--ink);border-radius:24px;background:none;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.box,li.ex{background:var(--card);border-radius:14px;padding:12px}
+ol{list-style:none;padding:0;display:grid;gap:10px}
+li.ex{display:grid;gap:8px}
+li h3{margin:0}p{margin:6px 0}small{color:var(--soft)}
+svg{display:block;width:100%;max-width:440px;margin:auto;background:var(--bg);border-radius:10px}
+#player{text-align:center;border:3px solid var(--sun)}
+#player svg{max-width:520px}
+#time{font:700 64px "Baloo 2",sans-serif;color:var(--hot)}
+</style></head><body>
+<h1>Your 5-day workout</h1>
+<p>Full body, built for fat loss, with or without dumbbells. Pick a level, equipment and day, then press Start.</p>
+<div class="row" id="levels"></div>
+<div class="row" id="gear"></div><div class="row" id="days"></div>
+<p id="info" class="box"></p>
+<div id="player" class="box" hidden>
+<h2 id="now"></h2><div id="big"></div><div id="time"></div><p id="next"></p>
+<div class="row" style="justify-content:center"><button id="pause">Pause</button><button id="skip">Skip</button><button id="stop">Stop</button></div>
+</div>
+<div class="row"><button id="start">Start guided workout</button></div>
+<h2>Warm up first (5 minutes)</h2>
+<p class="box">1 minute each: march on the spot, arm circles, hip circles, leg swings (hold a wall), slow squats without weights.</p>
+<h2>Main circuit</h2><ol id="list"></ol>
+<h2>Cool down (5 minutes)</h2>
+<p class="box">Walk slowly for 1 minute. Then hold each for 30 seconds per side: front of thigh, back of thigh, calf, chest, shoulder, child’s pose.</p>
+<p><small>Weekend: rest or an easy walk. Choose dumbbells that make the last few reps hard while your form stays good. Fat loss also depends a lot on food and sleep. Stop if you feel sharp pain, chest pain or dizziness. Check with a doctor first if you have a health condition, are pregnant or recently gave birth.</small></p>
+<script>
+// pose points: head, neck, hip, elbow1, hand1, elbow2, hand2, knee1, foot1, knee2, foot2
+const P=s=>s.split(' ').map(Number);
+const stand=P('100 28 100 44 100 88 84 66 81 90 116 66 119 90 90 118 86 148 110 118 114 148');
+const side=P('100 28 100 44 100 88 101 66 103 90 99 66 101 90 102 118 100 148 98 118 96 148');
+const squat=P('112 56 106 70 80 112 118 88 128 74 114 88 124 74 114 116 100 148 110 116 96 148');
+const hinge=P('150 62 134 70 86 90 132 94 130 118 128 94 126 118 100 118 96 148 96 118 92 148');
+const plank=P('160 82 146 90 100 108 146 118 146 146 142 118 142 146 70 124 40 144 70 124 36 144');
+const lie=P('36 138 52 140 100 140 70 146 90 146 70 146 90 146 126 110 134 146 130 110 140 146');
+const rack=P('100 28 100 44 100 88 78 64 84 44 122 64 116 44 90 118 86 148 110 118 114 148');
+const up=P('100 30 100 44 100 88 82 30 88 8 118 30 112 8 90 118 86 148 110 118 114 148');
+const set=(p,o)=>{const q=[...p];for(const k in o){const i=+k;q[i*2]=o[k][0];q[i*2+1]=o[k][1]}return q};
+// name, pose A, pose B, seconds per rep, holds dumbbells, how to, beginner option
+const E={
+march:['March on the spot',set(stand,{7:[86,94],8:[84,120]}),set(stand,{9:[114,94],10:[116,120]}),1.2,0,'Stand tall and swing your arms. Lift one knee, then the other.','Lift knees only as high as is comfortable.'],
+jack:['Jumping jacks',stand,set(stand,{3:[76,30],4:[88,8],5:[124,30],6:[112,8],7:[78,116],8:[66,146],9:[122,116],10:[134,146]}),1.4,0,'Jump feet wide as arms go overhead, then jump back.','Step one foot out at a time instead of jumping.'],
+squat:['Goblet squat',set(side,{3:[112,68],4:[118,54],5:[108,68],6:[114,54]}),squat,3,1,'Hold one dumbbell at your chest. Sit back and down, chest up, then stand.','Squat to a chair.'],
+press:['Shoulder press',rack,up,2.6,1,'Start at shoulders. Press straight up without arching your back.','Use light weights.'],
+row:['Bent-over row',hinge,set(hinge,{3:[108,66],4:[112,90],5:[104,66],6:[108,90]}),2.6,1,'Hinge with a flat back. Pull elbows towards hips and lower slowly.','Do one arm at a time, resting the other on a chair.'],
+lunge:['Reverse lunge',side,set(side,{0:[100,52],1:[100,68],2:[100,112],3:[101,90],4:[103,114],5:[99,90],6:[101,114],7:[128,116],8:[126,148],9:[88,142],10:[58,144]}),3,1,'Step back and lower both knees, then push through the front foot. Alternate.','Skip the weights and hold a wall.'],
+dead:['Romanian deadlift',side,hinge,3.2,1,'Soft knees, push hips back, dumbbells close to legs. Squeeze glutes to stand.','Stop at knee height.'],
+push:['Push-up',plank,set(plank,{0:[162,112],1:[148,120],2:[100,128],3:[126,120],5:[122,120],7:[70,136],9:[70,136]}),2.8,0,'Body in a straight line. Lower your chest and press up.','Put knees down, or hands on a table.'],
+bridge:['Glute bridge',lie,set(lie,{2:[96,110],7:[130,108],9:[134,108]}),2.6,0,'Lie on your back, knees bent. Lift hips, squeeze, lower.','No weight on the hips.'],
+climb:['Mountain climbers',set(plank,{7:[120,126],8:[96,142]}),set(plank,{9:[120,126],10:[92,142]}),1,0,'From a push-up position, drive knees to chest in turn.','Step slowly with hands on a sofa.'],
+punch:['Dumbbell punches',set(rack,{5:[140,46],6:[168,46]}),set(rack,{3:[60,46],4:[32,46]}),1,1,'Punch one arm at a time, turning your body a little.','Punch without weights.'],
+thrust:['Squat to press',set(squat,{3:[118,90],4:[114,66],5:[114,90],6:[110,66]}),set(side,{3:[108,24],4:[104,4],5:[96,24],6:[94,4]}),3,1,'Squat with dumbbells at shoulders, then stand and press up.','Squat and press as two separate moves.'],
+sidel:['Side lunge',set(stand,{8:[66,148],10:[134,148],7:[82,118],9:[118,118]}),P('78 46 80 62 78 104 66 84 78 92 96 84 86 92 56 116 58 148 108 126 138 148'),3,1,'Wide feet. Bend one knee and sit back, other leg straight. Change sides.','Smaller step, no weight.'],
+knees:['High knees',set(stand,{7:[84,82],8:[84,112]}),set(stand,{9:[116,82],10:[116,112]}),.7,0,'Run on the spot, lifting knees to hip height.','March quickly instead.'],
+taps:['Plank shoulder taps',plank,set(plank,{3:[168,108],4:[148,94]}),2,0,'Hold a plank and tap one shoulder at a time. Keep hips still.','Knees on the floor.'],
+bug:['Dead bug',P('36 138 52 140 100 140 56 112 58 86 56 112 58 86 104 108 134 108 104 108 134 108'),P('36 138 52 140 100 140 34 122 14 116 56 112 58 86 132 130 164 136 104 108 134 108'),3.5,0,'Back flat on the floor. Lower the opposite arm and leg, return, swap.','Move only the legs.']};
+const D={Monday:'squat press row jack bridge march',Tuesday:'lunge push dead punch bug climb',Wednesday:'thrust sidel row knees taps bridge',Thursday:'dead press squat jack push bug',Friday:'thrust lunge punch climb taps knees'};
+const L={Beginner:[30,30,3,30],Intermediate:[40,20,4,37],Advanced:[45,15,5,44]};
+let level='Beginner',day=Object.keys(D)[Math.max(0,Math.min(4,new Date().getDay()-1))];
+const $=id=>document.getElementById(id);
+const fig=k=>`<svg viewBox="-4 -12 208 192" data-k="${k}" role="img" aria-label="${E[k][0]} animation"></svg>`;
+const C={march:'Left knee up|Right knee up',jack:'Jump out, arms up|Jump back in',squat:'Sit down and back|Stand up',press:'Press up|Lower to shoulders',row:'Pull elbows back|Lower slowly',lunge:'Step back and drop|Push up to stand',dead:'Push hips back|Squeeze and stand',push:'Lower your chest|Push up',bridge:'Lift your hips|Lower slowly',climb:'Switch legs|Switch legs',punch:'Punch left|Punch right',thrust:'Stand and press up|Squat down',sidel:'Sit to one side|Stand back up',knees:'Left knee up|Right knee up',taps:'Tap shoulder|Hand back down',bug:'Reach arm and leg out|Bring them back'};
+function draw(s,t){const k=s.dataset.k,e=E[k],fast=['march','jack','climb','knees','punch','punch0'].includes(k),u=(t/(e[3]*(fast?1.8:1.5)))%1;
+const ease=x=>x*x*(3-2*x),f=u<.15?0:u<.5?ease((u-.15)/.35):u<.65?1:1-ease((u-.65)/.35),back=u>=.57,p=e[1].map((v,i)=>v+(e[2][i]-v)*f);
+const at=(q,i)=>[q[i*2],q[i*2+1]];
+const ln=(q,a,c,w)=>`<polyline points="${a.map(i=>at(q,i)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const body=(q,far,near,top)=>ln(q,[2,7,8],far,11)+ln(q,[1,3,4],far,8)+ln(q,[1,2],top,18)+ln(q,[2,9,10],near,11)+ln(q,[1,5,6],near,8)+`<circle cx="${q[0]}" cy="${q[1]}" r="12" fill="${near}"/>`;
+const goal=back?e[1]:e[2],from=back?e[2]:e[1];
+let o='<path d="M0 154H200" stroke="var(--soft)" stroke-width="3"/><g opacity=".18">'+body(goal,'var(--ink)','var(--ink)','var(--ink)')+'</g>'+body(p,'var(--far)','var(--ink)','var(--hot)');
+if(e[4])for(const i of[4,6]){const[x,y]=at(p,i);o+=`<path d="M${x-9} ${y}h18M${x-9} ${y-6}v12M${x+9} ${y-6}v12" stroke="#c98a00" stroke-width="5" stroke-linecap="round"/>`}
+[4,6,8,10,2,0].map(i=>[i,Math.hypot(goal[i*2]-from[i*2],goal[i*2+1]-from[i*2+1])]).filter(a=>a[1]>14).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([i])=>{const[x,y]=at(from,i),[X,Y]=at(goal,i),a=Math.atan2(Y-y,X-x),w=d=>(X-10*Math.cos(a+d))+','+(Y-10*Math.sin(a+d));
+o+=`<path d="M${x} ${y}L${X} ${Y}" stroke="var(--arrow)" stroke-width="3" stroke-dasharray="6 4"/><polygon points="${X},${Y} ${w(.5)} ${w(-.5)}" fill="var(--arrow)"/>`});
+s.innerHTML=o+`<text x="100" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${C[k].split('|')[back?1:0]}</text>`}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function loop(ms){document.querySelectorAll('svg').forEach(s=>draw(s,still?E[s.dataset.k][3]/2:ms/1000));requestAnimationFrame(loop)})(0);
+function tabs(el,keys,cur,pick){el.innerHTML='';keys.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className=k==cur?'on':'';b.onclick=()=>pick(k);el.append(b)})}
+let gear='Dumbbells';
+const moves=()=>D[day].split(' ').map(k=>gear=='No equipment'&&E[k][4]?k+'0':k);
+const alt=(k,base,name,how,easy)=>{E[k]=[name,E[base][1],E[base][2],E[base][3],0,how,easy];C[k]=C[base]};
+alt('squat0','squat','Bodyweight squat','Hands together at your chest. Sit back and down, chest up, then stand.','Squat to a chair.');
+alt('lunge0','lunge','Bodyweight reverse lunge','Step back and lower both knees, then push through the front foot. Alternate.','Hold a wall and go less deep.');
+alt('dead0','dead','Good mornings','Soft knees, flat back. Push hips back, then squeeze glutes to stand.','Move only halfway down.');
+alt('punch0','punch','Shadow boxing','Punch one arm at a time, turning your body a little.','Punch more slowly.');
+alt('thrust0','thrust','Squat to reach','Squat, then stand and reach both arms overhead.','Squat to a chair.');
+alt('sidel0','sidel','Bodyweight side lunge','Wide feet. Bend one knee and sit back, other leg straight. Change sides.','Take a smaller step.');
+E.press0=['Pike push-up',P('150 118 140 108 100 62 150 128 160 148 150 128 160 148 76 106 54 148 76 106 54 148'),P('162 136 148 124 100 62 134 132 160 148 134 132 160 148 76 106 54 148 76 106 54 148'),3,0,'Hips high, hands on the floor. Bend your elbows to lower your head, then push up.','Put your hands on a sofa or table.'];
+C.press0='Lower your head|Push up';
+E.row0=['Superman pull',P('166 138 150 142 100 146 168 146 188 146 168 146 188 146 70 147 40 148 70 147 40 148'),P('164 116 150 126 100 146 128 120 150 112 128 120 150 112 70 142 40 130 70 142 40 130'),3,0,'Lie face down. Lift chest and legs, pull elbows back, then lower.','Lift only your chest.'];
+C.row0='Lift and pull back|Lower slowly';
+function show(){end();const[w,r,n,m]=L[level];
+tabs($('levels'),Object.keys(L),level,k=>{level=k;show()});tabs($('gear'),['Dumbbells','No equipment'],gear,k=>{gear=k;show()});tabs($('days'),Object.keys(D),day,k=>{day=k;show()});
+$('info').textContent=`${level}, ${day}, ${gear.toLowerCase()}: about ${m} minutes. ${n} rounds, ${w} seconds work, ${r} seconds rest, plus 1 minute between rounds.`;
+$('list').innerHTML=moves().map(k=>`<li class="ex">${fig(k)}<div><h3>${E[k][0]}</h3><p>${E[k][5]}</p>${level=='Beginner'?`<small>Easier: ${E[k][6]}</small>`:''}</div></li>`).join('')}
+let steps=[],i=0,left=0,timer,ac;
+function beep(){const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start();o.stop(ac.currentTime+.2)}
+function go(){if(i>=steps.length){end();$('player').hidden=false;$('now').textContent='Well done, workout complete! Now cool down.';$('big').innerHTML=$('time').textContent=$('next').textContent='';return}
+const s=steps[i];left=s[1];$('now').textContent=s[0];$('big').innerHTML=fig(s[2]);$('time').textContent=left;
+const n=steps.slice(i+1).find(x=>x[3]);$('next').textContent=n?'Next: '+E[n[2]][0]:'Last one!';beep()}
+function tick(){$('time').textContent=--left;if(left<=0){i++;go()}}
+function end(){clearInterval(timer);timer=null;$('player').hidden=true;$('big').innerHTML='';$('pause').textContent='Pause'}
+$('start').onclick=()=>{end();ac=ac||new AudioContext();const[w,r,n]=L[level],ks=moves();steps=[['Warm up',300,'march']];
+for(let a=1;a<=n;a++)ks.forEach((k,j)=>{steps.push([`${E[k][0]} (round ${a} of ${n})`,w,k,1]);const last=j==ks.length-1;if(!(last&&a==n))steps.push(['Rest',r+(last?60:0),ks[(j+1)%ks.length]])});
+steps.push(['Cool down and stretch',300,'march']);i=0;$('player').hidden=false;go();timer=setInterval(tick,1000);$('player').scrollIntoView()};
+$('pause').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('pause').textContent='Resume'}else if(i<steps.length){timer=setInterval(tick,1000);$('pause').textContent='Pause'}};
+$('skip').onclick=()=>{if(i<steps.length){i++;go()}};
+$('stop').onclick=end;
+show();
+</script></body></html>
