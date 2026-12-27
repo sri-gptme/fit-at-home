@@ -32,7 +32,7 @@ svg{display:block;width:100%;max-width:440px;margin:auto;background:var(--bg);bo
 <div class="row"><button id="start">Start guided workout</button></div>
 <h2>Warm up first (5 minutes)</h2>
 <p class="box">1 minute each: march on the spot, arm circles, hip circles, leg swings (hold a wall), slow squats without weights.</p>
-<h2>Main circuit</h2><ol id="list"></ol>
+<h2>Main circuit</h2><div class="row"><button id="anim">Pause animations</button></div><ol id="list"></ol>
 <h2>Cool down (5 minutes)</h2>
 <p class="box">Walk slowly for 1 minute. Then hold each for 30 seconds per side: front of thigh, back of thigh, calf, chest, shoulder, child’s pose.</p>
 <p><small>Weekend: rest or an easy walk. Choose dumbbells that make the last few reps hard while your form stays good. Fat loss also depends a lot on food and sleep. Stop if you feel sharp pain, chest pain or dizziness. Check with a doctor first if you have a health condition, are pregnant or recently gave birth.</small></p>
@@ -83,8 +83,9 @@ if(e[4])for(const i of[4,6]){const[x,y]=at(p,i);o+=`<path d="M${x-9} ${y}h18M${x
 [4,6,8,10,2,0].map(i=>[i,Math.hypot(goal[i*2]-from[i*2],goal[i*2+1]-from[i*2+1])]).filter(a=>a[1]>14).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([i])=>{const[x,y]=at(from,i),[X,Y]=at(goal,i),a=Math.atan2(Y-y,X-x),w=d=>(X-10*Math.cos(a+d))+','+(Y-10*Math.sin(a+d));
 o+=`<path d="M${x} ${y}L${X} ${Y}" stroke="var(--arrow)" stroke-width="3" stroke-dasharray="6 4"/><polygon points="${X},${Y} ${w(.5)} ${w(-.5)}" fill="var(--arrow)"/>`});
 s.innerHTML=o+`<text x="100" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${C[k].split('|')[back?1:0]}</text>`}
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let still=false;
 (function loop(ms){document.querySelectorAll('svg').forEach(s=>draw(s,still?E[s.dataset.k][3]/2:ms/1000));requestAnimationFrame(loop)})(0);
+document.getElementById('anim').onclick=e=>{still=!still;e.target.textContent=still?'Play animations':'Pause animations'};
 function tabs(el,keys,cur,pick){el.innerHTML='';keys.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className=k==cur?'on':'';b.onclick=()=>pick(k);el.append(b)})}
 let gear='Dumbbells';
 const moves=()=>D[day].split(' ').map(k=>gear=='No equipment'&&E[k][4]?k+'0':k);
