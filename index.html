@@ -31,10 +31,10 @@ svg{display:block;width:100%;max-width:440px;margin:auto;background:var(--bg);bo
 </div>
 <div class="row"><button id="start">Start guided workout</button></div>
 <h2>Warm up first (5 minutes)</h2>
-<p class="box">1 minute each: march on the spot, arm circles, hip circles, leg swings (hold a wall), slow squats without weights.</p>
+<ol id="wu"></ol>
 <h2>Main circuit</h2><div class="row"><button id="anim">Pause animations</button></div><ol id="list"></ol>
 <h2>Cool down (5 minutes)</h2>
-<p class="box">Walk slowly for 1 minute. Then hold each for 30 seconds per side: front of thigh, back of thigh, calf, chest, shoulder, child’s pose.</p>
+<ol id="cd"></ol>
 <p><small>Weekend: rest or an easy walk. Choose dumbbells that make the last few reps hard while your form stays good. Fat loss also depends a lot on food and sleep. Stop if you feel sharp pain, chest pain or dizziness. Check with a doctor first if you have a health condition, are pregnant or recently gave birth.</small></p>
 <script>
 // pose points: head, neck, hip, elbow1, hand1, elbow2, hand2, knee1, foot1, knee2, foot2
@@ -82,6 +82,8 @@ let o='<path d="M0 154H200" stroke="var(--soft)" stroke-width="3"/><g opacity=".
 if(e[4])for(const i of[4,6]){const[x,y]=at(p,i);o+=`<path d="M${x-9} ${y}h18M${x-9} ${y-6}v12M${x+9} ${y-6}v12" stroke="#c98a00" stroke-width="5" stroke-linecap="round"/>`}
 [4,6,8,10,2,0].map(i=>[i,Math.hypot(goal[i*2]-from[i*2],goal[i*2+1]-from[i*2+1])]).filter(a=>a[1]>14).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([i])=>{const[x,y]=at(from,i),[X,Y]=at(goal,i),a=Math.atan2(Y-y,X-x),w=d=>(X-10*Math.cos(a+d))+','+(Y-10*Math.sin(a+d));
 o+=`<path d="M${x} ${y}L${X} ${Y}" stroke="var(--arrow)" stroke-width="3" stroke-dasharray="6 4"/><polygon points="${X},${Y} ${w(.5)} ${w(-.5)}" fill="var(--arrow)"/>`});
+if(k=='armc'){const c=10*Math.cos(t*4),d=10*Math.sin(t*4),q=[...p];[q[6],q[7],q[8],q[9],q[10],q[11],q[12],q[13]]=[74-c/2,46+d/2,48-c,48+d,126+c/2,46+d/2,152+c,48+d];o='<path d="M0 154H200" stroke="var(--soft)" stroke-width="3"/>'+body(q,'var(--far)','var(--ink)','var(--hot)')}
+if(k=='hipc'){const q=[...p];q[4]+=16*Math.cos(t*2.5);q[5]+=6*Math.sin(t*2.5);o='<path d="M0 154H200" stroke="var(--soft)" stroke-width="3"/>'+body(q,'var(--far)','var(--ink)','var(--hot)')}
 s.innerHTML=o+`<text x="100" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${C[k].split('|')[back?1:0]}</text>`}
 let still=false;
 (function loop(ms){document.querySelectorAll('svg').forEach(s=>draw(s,still?E[s.dataset.k][3]/2:ms/1000));requestAnimationFrame(loop)})(0);
@@ -100,20 +102,38 @@ E.press0=['Pike push-up',P('150 118 140 108 100 62 150 128 160 148 150 128 160 1
 C.press0='Lower your head|Push up';
 E.row0=['Superman pull',P('166 138 150 142 100 146 168 146 188 146 168 146 188 146 70 147 40 148 70 147 40 148'),P('164 116 150 126 100 146 128 120 150 112 128 120 150 112 70 142 40 130 70 142 40 130'),3,0,'Lie face down. Lift chest and legs, pull elbows back, then lower.','Lift only your chest.'];
 C.row0='Lift and pull back|Lower slowly';
-function show(){end();const[w,r,n,m]=L[level];
+const hold=(k,name,pose,how)=>{E[k]=[name,P(pose),P(pose),3,0,how,''];C[k]='Hold and breathe|Hold and breathe'};
+const stance='100 28 100 44 100 88 84 66 81 90 116 66 119 90 90 118 86 148 110 118 114 148';
+hold('armc','Arm circles',stance,'Arms out to the sides. Make small circles, then change direction halfway.');C.armc='Circle your arms|Circle your arms';
+hold('hipc','Hip circles',stance,'Feet wide, circle your hips slowly. Change direction halfway.');C.hipc='Circle your hips|Circle your hips';
+E.swing=['Leg swings',set(side,{9:[122,114],10:[142,130]}),set(side,{9:[80,116],10:[62,134]}),1.6,0,'Hold a wall. Swing one leg forward and back, changing legs after 30 seconds.',''];C.swing='Swing forward|Swing back';
+E.slow=['Slow squats',side,squat,3.5,0,'No weights. Go down slowly and stand back up.',''];C.slow=C.squat;
+E.walk=['Walk slowly',E.march[1],E.march[2],2.4,0,'Walk around and let your breathing settle.',''];C.walk=C.march;
+hold('quad','Front thigh stretch','100 28 100 44 100 88 112 64 128 70 90 70 80 92 100 118 100 148 100 118 78 92','Hold your ankle behind you, knees together. Use a wall for balance.');
+hold('ham','Back of thigh stretch','128 52 118 66 86 96 116 86 128 108 112 86 126 108 82 122 80 148 112 122 142 150','One heel forward, leg straight. Push your hips back.');
+hold('calf','Calf stretch','122 36 116 52 98 92 138 62 162 58 138 62 162 58 124 116 122 148 76 120 56 148','Hands on a wall, back leg straight, heel down.');
+hold('chest','Chest stretch','100 28 100 44 100 88 72 52 44 58 128 52 156 58 90 118 86 148 110 118 114 148','Open your arms wide and gently draw your shoulders back.');
+hold('shoulder','Shoulder stretch','100 28 100 44 100 88 84 66 112 56 126 56 96 52 90 118 86 148 110 118 114 148','Bring one arm across your chest and hold it with the other.');
+hold('child','Child’s pose','146 136 134 132 86 126 160 144 182 148 160 144 182 148 112 148 74 148 112 148 74 148','Sit back on your heels and stretch your arms forward.');
+const WU=['march','armc','hipc','swing','slow'];
+const CD=[['walk',30],['quad',30,'left'],['quad',30,'right'],['ham',30,'left'],['ham',30,'right'],['calf',30,'left'],['calf',30,'right'],['chest',30],['shoulder',15,'left'],['shoulder',15,'right'],['child',30]];
+const card=(k,time)=>`<li class="ex">${fig(k)}<div><h3>${E[k][0]}</h3><p>${E[k][5]}</p><small>${time}</small></div></li>`;
+function show(){end();
+$('wu').innerHTML=WU.map(k=>card(k,'1 minute')).join('');
+$('cd').innerHTML=[...new Set(CD.map(c=>c[0]))].map(k=>card(k,{walk:'30 seconds',quad:'30 seconds each side',ham:'30 seconds each side',calf:'30 seconds each side',shoulder:'15 seconds each side'}[k]||'30 seconds')).join('');const[w,r,n,m]=L[level];
 tabs($('levels'),Object.keys(L),level,k=>{level=k;show()});tabs($('gear'),['Dumbbells','No equipment'],gear,k=>{gear=k;show()});tabs($('days'),Object.keys(D),day,k=>{day=k;show()});
 $('info').textContent=`${level}, ${day}, ${gear.toLowerCase()}: about ${m} minutes. ${n} rounds, ${w} seconds work, ${r} seconds rest, plus 1 minute between rounds.`;
 $('list').innerHTML=moves().map(k=>`<li class="ex">${fig(k)}<div><h3>${E[k][0]}</h3><p>${E[k][5]}</p>${level=='Beginner'?`<small>Easier: ${E[k][6]}</small>`:''}</div></li>`).join('')}
 let steps=[],i=0,left=0,timer,ac;
 function beep(){const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start();o.stop(ac.currentTime+.2)}
-function go(){if(i>=steps.length){end();$('player').hidden=false;$('now').textContent='Well done, workout complete! Now cool down.';$('big').innerHTML=$('time').textContent=$('next').textContent='';return}
+function go(){if(i>=steps.length){end();$('player').hidden=false;$('now').textContent='Well done, workout complete!';$('big').innerHTML=$('time').textContent=$('next').textContent='';return}
 const s=steps[i];left=s[1];$('now').textContent=s[0];$('big').innerHTML=fig(s[2]);$('time').textContent=left;
 const n=steps.slice(i+1).find(x=>x[3]);$('next').textContent=n?'Next: '+E[n[2]][0]:'Last one!';beep()}
 function tick(){$('time').textContent=--left;if(left<=0){i++;go()}}
 function end(){clearInterval(timer);timer=null;$('player').hidden=true;$('big').innerHTML='';$('pause').textContent='Pause'}
-$('start').onclick=()=>{end();ac=ac||new AudioContext();const[w,r,n]=L[level],ks=moves();steps=[['Warm up',300,'march']];
+$('start').onclick=()=>{end();ac=ac||new AudioContext();const[w,r,n]=L[level],ks=moves();steps=WU.map(k=>['Warm up: '+E[k][0],60,k,1]);
 for(let a=1;a<=n;a++)ks.forEach((k,j)=>{steps.push([`${E[k][0]} (round ${a} of ${n})`,w,k,1]);const last=j==ks.length-1;if(!(last&&a==n))steps.push(['Rest',r+(last?60:0),ks[(j+1)%ks.length]])});
-steps.push(['Cool down and stretch',300,'march']);i=0;$('player').hidden=false;go();timer=setInterval(tick,1000);$('player').scrollIntoView()};
+CD.forEach(([k,s,side])=>steps.push([E[k][0]+(side?', '+side+' side':''),s,k,1]));i=0;$('player').hidden=false;go();timer=setInterval(tick,1000);$('player').scrollIntoView()};
 $('pause').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('pause').textContent='Resume'}else if(i<steps.length){timer=setInterval(tick,1000);$('pause').textContent='Pause'}};
 $('skip').onclick=()=>{if(i<steps.length){i++;go()}};
 $('stop').onclick=end;
